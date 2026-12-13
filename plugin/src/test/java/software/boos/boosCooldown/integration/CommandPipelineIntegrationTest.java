@@ -166,6 +166,21 @@ class CommandPipelineIntegrationTest {
     }
 
     @Test
+    void norestrictionKeepsNamespacedCommandsUntouched() {
+        plugin.pluginConfig().raw().set("options.options.syntax_blocker_enabled", false);
+        plugin.pluginConfig().raw().set("options.options.apply_rules_to_prefixed_syntax", true);
+        plugin.pluginConfig().raw().set("commands.aliases./warp", "/gui open warps");
+        plugin.pluginConfig().save();
+        plugin.reloadPluginConfig();
+        PlayerMock staff = addPlayer("Staff");
+        staff.addAttachment(plugin, "booscooldowns.norestriction", true);
+
+        assertEquals("/minecraft:tp 0 64 0", fireCommand(staff, "/minecraft:tp 0 64 0").getMessage());
+        assertEquals("/essentials:warp", fireCommand(staff, "/essentials:warp").getMessage());
+        assertEquals("/gui open warps", fireCommand(staff, "/warp").getMessage());
+    }
+
+    @Test
     void plainOpAndExceptionGetNoAliases() {
         plugin.pluginConfig().raw().set("commands.aliases./scut", "/stonecutter");
         plugin.pluginConfig().save();

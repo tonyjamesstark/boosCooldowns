@@ -105,6 +105,10 @@ public final class CommandPreprocessListener implements Listener {
             event.setCancelled(true);
             return;
         }
+        // No rules apply to norestriction players, so the rewrite would only take away
+        // their way to reach a specific plugin's command (or dodge an alias).
+        boolean norestriction = player.hasPermission("booscooldowns.norestriction");
+        if (wasPrefixed && norestriction) return;
         if (wasPrefixed && config.isApplyRulesToPrefixedSyntax()) {
             // Rewrite the event to the bare form so the downstream pipeline —
             // rule lookup, aliases, cooldowns, Bukkit dispatch — all see /tp
@@ -120,7 +124,7 @@ public final class CommandPreprocessListener implements Listener {
             raw = resolvedAlias;
         }
 
-        if (player.hasPermission("booscooldowns.norestriction")) return;
+        if (norestriction) return;
 
         String configuredKey = factory.resolveConfiguredKey(player, raw);
         if (configuredKey == null) return; // not configured, leave alone
